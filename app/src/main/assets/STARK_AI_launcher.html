@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>STARK AI: J.A.R.V.I.S. vs F.R.I.D.A.Y. — Полный Арсенал Брони</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Шрифты с поддержкой кириллицы -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700&family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       ТЕМА 1: J.A.R.V.I.S. (Лаборатория Малибу / Дворецкий)
+       ============================================================ */
+    :root {
+      --bg-main: #020813;
+      --bg-panel: rgba(5, 19, 38, 0.78);
+      --primary: #00e5ff;
+      --secondary: #0077ff;
+      --accent: #7df9ff;
+      --glow: rgba(0, 229, 255, 0.45);
+      --dim: rgba(0, 229, 255, 0.12);
+      --border: rgba(0, 229, 255, 0.35);
+      --text: #e6fbff;
+      --muted: #78b3c4;
+      --panel-radius: 16px;
+      --clip-shape: none;
+    }
+
+    /* ============================================================
+       ТЕМА 2: F.R.I.D.A.Y. (Тактический / Боевой HUD)
+       ============================================================ */
+    body.mode-friday {
+      --bg-main: #0f0404;
+      --bg-panel: rgba(28, 7, 7, 0.85);
+      --primary: #ff2a2a;
+      --secondary: #ff5722;
+      --accent: #ffdd00;
+      --glow: rgba(255, 42, 42, 0.55);
+      --dim: rgba(255, 42, 42, 0.16);
+      --border: rgba(255, 87, 34, 0.55);
+      --text: #fff0e6;
+      --muted: #c98a7a;
+      --panel-radius: 2px;
+      --clip-shape: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text);
+      font-family: 'Exo 2', sans-serif;
+      overflow: hidden;
+      transition: background 0.4s ease, color 0.35s ease;
+    }
+
+    body.mode-friday { font-family: 'JetBrains Mono', monospace; }
+
+    .font-orbitron { font-family: 'Orbitron', 'Exo 2', sans-serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+
+    /* Фоновая сетка */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 50% 42%, var(--dim) 0%, transparent 58%),
+        linear-gradient(to right, rgba(0, 229, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 229, 255, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 38px 38px, 38px 38px;
+      transition: all 0.4s ease;
+    }
+
+    body.mode-friday .bg-layer {
+      background-image:
+        radial-gradient(circle at 50% 42%, rgba(255, 42, 42, 0.14) 0%, transparent 60%),
+        repeating-linear-gradient(0deg, rgba(255, 42, 42, 0.04) 0px, rgba(255, 42, 42, 0.04) 1px, transparent 1px, transparent 4px),
+        linear-gradient(to right, rgba(255, 170, 0, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 170, 0, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 4px, 32px 32px, 32px 32px;
+    }
+
+    .scanline {
+      position: fixed;
+      left: 0;
+      top: -15%;
+      width: 100%;
+      height: 10%;
+      background: linear-gradient(to bottom, transparent, var(--glow), transparent);
+      opacity: 0.14;
+      pointer-events: none;
+      z-index: 2;
+      animation: scanDown 7s linear infinite;
+    }
+    body.mode-friday .scanline { opacity: 0.28; animation-duration: 3.2s; }
+    @keyframes scanDown {
+      0% { transform: translateY(-10vh); }
+      100% { transform: translateY(115vh); }
+    }
+
+.hud-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: var(--panel-radius);
+      clip-path: var(--clip-shape);
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.55), inset 0 0 18px var(--dim);
+      transition: border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease, border-radius 0.35s ease;
+    }
+
+    .glow-text { color: var(--primary); text-shadow: 0 0 12px var(--glow); }
+
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .tab-view {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 14px 16px;
+      animation: fadeTab 0.25s ease;
+    }
+    .tab-view.active { display: flex; flex-direction: column; }
+    @keyframes fadeTab {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hud-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .hud-scroll::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.25); }
+    .hud-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+    /* Анимации ядра */
+    .spin-cw  { animation: spinCW 22s linear infinite; transform-origin: center; }
+    .spin-ccw { animation: spinCCW 14s linear infinite; transform-origin: center; }
+    .spin-fast { animation: spinCW 6s linear infinite; transform-origin: center; }
+    .radar-sweep { animation: spinCW 3.4s linear infinite; transform-origin: center; }
+    @keyframes spinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+    .core-breathe { transform-origin: center; animation: breathe 2.4s ease-in-out infinite alternate; }
+    @keyframes breathe {
+      from { transform: scale(0.95); opacity: 0.85; }
+      to { transform: scale(1.06); opacity: 1; }
+    }
+
+    .ai-stage.listening .spin-cw, .ai-stage.listening .radar-sweep { animation-duration: 1.5s; }
+    .ai-stage.listening .core-breathe { animation-duration: 0.45s; }
+    .ai-stage.speaking .core-breathe { animation: speakPulse 0.3s ease-in-out infinite alternate; }
+    @keyframes speakPulse {
+      from { transform: scale(0.94); filter: drop-shadow(0 0 12px var(--primary)); }
+      to { transform: scale(1.13); filter: drop-shadow(0 0 28px var(--primary)); }
+    }
+
+    #jarvis-core { display: block; }
+    #friday-reticle { display: none; }
+    body.mode-friday #jarvis-core { display: none; }
+    body.mode-friday #friday-reticle { display: block; }
+
+    /* Оверлей перезагрузки / глитча */
+    #reboot-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(2, 6, 14, 0.96);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    #reboot-overlay.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: all;
+      animation: glitchFlash 0.18s steps(2) 3;
+    }
+    #reboot-overlay.to-friday { background: rgba(22, 3, 3, 0.96); color: #ff2a2a; }
+    #reboot-overlay.to-jarvis { background: rgba(2, 10, 22, 0.96); color: #00e5ff; }
+    @keyframes glitchFlash {
+      0% { transform: translate(0, 0); }
+      33% { transform: translate(-4px, 2px); filter: contrast(1.4); }
+      66% { transform: translate(4px, -2px); filter: brightness(1.3); }
+      100% { transform: translate(0, 0); }
+    }
+
+    .cmd-chip {
+      background: var(--dim);
+      border: 1px solid var(--border);
+
+color: var(--text);
+      border-radius: var(--panel-radius);
+      clip-path: var(--clip-shape);
+      transition: all 0.2s ease;
+    }
+    .cmd-chip:hover, .cmd-chip:active, .cmd-chip.active {
+      background: var(--primary);
+      color: #090505;
+      box-shadow: 0 0 14px var(--glow);
+      font-weight: 700;
+    }
+
+    .suit-card {
+      background: rgba(3, 10, 22, 0.72);
+      border: 1px solid var(--border);
+      border-radius: var(--panel-radius);
+      clip-path: var(--clip-shape);
+      transition: all 0.22s ease;
+    }
+    body.mode-friday .suit-card { background: rgba(24, 6, 6, 0.76); }
+    .suit-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .suit-card.active-suit {
+      border-color: var(--primary);
+      background: var(--dim);
+      box-shadow: 0 0 18px var(--glow), inset 0 0 12px var(--dim);
+    }
+
+    .mic-recording {
+      background: #ff2a2a !important;
+      color: #fff !important;
+      border-color: #ffaa00 !important;
+      box-shadow: 0 0 22px rgba(255, 42, 42, 0.85) !important;
+      animation: recPulse 0.7s infinite alternate;
+    }
+    @keyframes recPulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+    .nav-btn { color: var(--muted); transition: all 0.2s ease; }
+    .nav-btn.active {
+      color: var(--primary);
+      text-shadow: 0 0 10px var(--glow);
+      background: var(--dim);
+    }
+
+    body.party-mode .bg-layer { animation: partyHue 1.1s linear infinite alternate; }
+    @keyframes partyHue {
+      from { filter: hue-rotate(0deg) brightness(1); }
+      to { filter: hue-rotate(55deg) brightness(1.2); }
+    }
+
+    /* ===== Диалог выбора (как в Android) ===== */
+    #pick-overlay{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:20px}
+    #pick-overlay.open{display:flex}
+    .pick-sheet{width:100%;max-width:380px;background:#241c1b;color:#f3e9e7;border-radius:28px;padding:26px 22px 18px;box-shadow:0 10px 40px #000;font-family:'Exo 2',sans-serif}
+    .pick-title{text-align:center;font-size:19px;font-weight:700;line-height:1.5;margin:10px 0 18px}
+    .pick-icon{width:52px;height:52px;margin:0 auto;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:28px}
+    .pick-row{display:flex;align-items:center;gap:14px;padding:12px 4px;cursor:pointer}
+    .pick-row .ic{width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;background:#3a2f2d;flex-shrink:0}
+    .pick-row .tx{flex:1;font-weight:600;font-size:16px}.pick-row .tx small{display:block;font-weight:400;opacity:.7;font-size:13px}
+    .pick-row .rd{width:26px;height:26px;border-radius:50%;border:2px solid #d9c9c5;flex-shrink:0;position:relative}
+    .pick-row.sel .rd::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#ffd9d2}
+    .pick-row.sel .rd{border-color:#ffd9d2}
+    .pick-actions{display:flex;justify-content:flex-end;gap:26px;padding:16px 8px 4px;font-weight:700;font-size:15px}
+    .pick-actions button{background:none;border:0;color:#ffd9d2;font:inherit;padding:6px}
+    .pick-actions button:disabled{opacity:.4}
+    .app-tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:1px solid var(--border);background:var(--dim);border-radius:var(--panel-radius);font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text)}
+    .app-tile .e{font-size:26px}
+    .app-tile:active{background:var(--glow)}
+  </style>
+</head>
+<body class="antialiased select-none">
+  <div class="bg-layer"></div>
+  <div class="scanline"></div>
+
+  <!-- Оверлей драматичного переключения ядра -->
+  <div id="reboot-overlay">
+    <div class="font-orbitron text-lg sm:text-2xl font-bold tracking-[0.22em] mb-3 text-center px-4" id="reboot-title">
+
+ПЕРЕКЛЮЧЕНИЕ ЯДРА...
+    </div>
+    <div class="font-mono-tech text-xs sm:text-sm opacity-85 mb-5 text-center px-4" id="reboot-subtitle">
+      ВЫГРУЗКА ПРОФИЛЯ...
+    </div>
+    <div class="w-64 sm:w-80 h-2 bg-black/70 border border-current overflow-hidden">
+      <div id="reboot-bar" class="h-full bg-current w-0 transition-all duration-300"></div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- ВЕРХНИЙ ХЕДЕР -->
+    <header class="px-3 pt-2.5 pb-1.5 shrink-0">
+      <div class="hud-panel px-3.5 py-2 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full animate-pulse shrink-0" style="background: var(--primary); box-shadow: 0 0 10px var(--primary);"></span>
+            <h1 id="header-title" class="font-orbitron text-sm sm:text-lg font-bold tracking-[0.14em] glow-text truncate">
+              J.A.R.V.I.S.
+            </h1>
+          </div>
+          <p id="header-sub" class="font-mono-tech text-[10px] sm:text-xs truncate" style="color: var(--muted);">
+            ЛАБОРАТОРИЯ МАЛИБУ // ОНЛАЙН
+          </p>
+        </div>
+
+        <button id="mode-switch-btn" class="px-3 py-2 text-[11px] sm:text-xs font-orbitron font-bold tracking-wider border transition shrink-0 flex items-center gap-1.5"
+          style="border-color: var(--primary); background: var(--dim); color: var(--primary); border-radius: var(--panel-radius); clip-path: var(--clip-shape);">
+          <span id="switch-icon">⚔️</span>
+          <span id="switch-label">К F.R.I.D.A.Y.</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============================================================
+         ВКЛАДКА 1: ГЛАВНЫЙ ЭКРАН (РЕАКТОР / РАДАР + АКТИВНАЯ БРОНЯ)
+         ============================================================ -->
+    <main id="tab-core" class="tab-view active hud-scroll gap-2.5">
+      <!-- Виджет активного костюма прямо на главном экране -->
+      <div class="hud-panel p-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="active-suit-icon" class="w-12 h-12 shrink-0 flex items-center justify-center bg-black/40 border p-1.5"
+            style="border-color: var(--border); border-radius: var(--panel-radius);"></div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-mono-tech text-[9px] px-1.5 py-0.5 uppercase font-bold"
+                style="background: var(--primary); color: #080404;" id="active-suit-badge">MARK III</span>
+              <span class="font-mono-tech text-[10px]" style="color: var(--muted);" id="active-suit-reactor">Реактор: Круглый</span>
+            </div>
+            <div id="active-suit-name" class="font-orbitron text-xs sm:text-sm font-bold glow-text truncate mt-0.5">
+              Классическая броня
+            </div>
+            <div id="active-suit-weapon" class="font-mono-tech text-[10px] truncate opacity-85">
+              Репульсоры, унилуч, плечевые ракеты
+            </div>
+          </div>
+        </div>
+        <button id="open-arsenal-btn" class="cmd-chip px-2.5 py-2 text-[10px] sm:text-xs font-mono-tech shrink-0">
+          Сменить
+        </button>
+      </div>
+
+      <!-- Центральная сцена -->
+      <div class="hud-panel p-3.5 flex flex-col items-center justify-center relative">
+        <div class="w-full flex items-center justify-between text-[10px] font-mono-tech mb-1" style="color: var(--muted);">
+          <span id="stage-left-tag">ПРОФИЛЬ: ДВОРЕЦКИЙ</span>
+          <span id="ai-status-text" class="glow-text font-semibold">ОЖИДАНИЕ</span>
+        </div>
+
+        <div id="ai-stage" class="ai-stage relative w-44 h-44 sm:w-56 sm:h-56 flex items-center justify-center cursor-pointer" title="Нажмите для голосового ввода">
+
+<!-- J.A.R.V.I.S. — Плавный Дуговой Реактор -->
+          <svg id="jarvis-core" viewBox="0 0 300 300" class="w-full h-full drop-shadow-[0_0_24px_rgba(0,229,255,0.45)]">
+            <g class="spin-cw">
+              <circle cx="150" cy="150" r="134" fill="none" stroke="#00e5ff" stroke-width="2" stroke-dasharray="16 10 4 10" opacity="0.65"/>
+              <circle cx="150" cy="150" r="122" fill="none" stroke="#0077ff" stroke-width="1.5" opacity="0.5"/>
+            </g>
+            <g class="spin-ccw">
+              <circle cx="150" cy="150" r="98" fill="none" stroke="#00e5ff" stroke-width="6" stroke-dasharray="30 22" opacity="0.85"/>
+              <circle cx="150" cy="150" r="82" fill="none" stroke="#7df9ff" stroke-width="1.5" stroke-dasharray="8 8" opacity="0.7"/>
+            </g>
+            <g class="spin-fast">
+              <circle cx="150" cy="150" r="64" fill="none" stroke="#00e5ff" stroke-width="2.5" stroke-dasharray="12 10" opacity="0.9"/>
+            </g>
+            <g class="core-breathe">
+              <circle cx="150" cy="150" r="44" fill="rgba(0,229,255,0.16)" stroke="#00e5ff" stroke-width="2"/>
+              <circle cx="150" cy="150" r="26" fill="#00e5ff" opacity="0.9"/>
+              <circle cx="150" cy="150" r="14" fill="#ffffff" opacity="0.95"/>
+            </g>
+          </svg>
+
+          <!-- F.R.I.D.A.Y. — Тактический Прицел / Радар -->
+          <svg id="friday-reticle" viewBox="0 0 300 300" class="w-full h-full drop-shadow-[0_0_24px_rgba(255,42,42,0.55)]">
+            <path d="M35 85 L35 35 L85 35 M215 35 L265 35 L265 85 M265 215 L265 265 L215 265 M85 265 L35 265 L35 215"
+              fill="none" stroke="#ff2a2a" stroke-width="4" />
+            <circle cx="150" cy="150" r="108" fill="rgba(255,42,42,0.06)" stroke="#ff5722" stroke-width="1.5" stroke-dasharray="8 6" opacity="0.8"/>
+            <circle cx="150" cy="150" r="70" fill="none" stroke="#ff2a2a" stroke-width="1.5" opacity="0.7"/>
+            <line x1="150" y1="20" x2="150" y2="280" stroke="#ff2a2a" stroke-width="1" opacity="0.5"/>
+            <line x1="20" y1="150" x2="280" y2="150" stroke="#ff2a2a" stroke-width="1" opacity="0.5"/>
+            <g class="radar-sweep">
+              <path d="M150 150 L150 42 A108 108 0 0 1 236 86 Z" fill="rgba(255,42,42,0.28)"/>
+              <line x1="150" y1="150" x2="150" y2="42" stroke="#ffdd00" stroke-width="2.5"/>
+            </g>
+            <g class="core-breathe">
+              <polygon points="150,122 178,150 150,178 122,150" fill="rgba(255,42,42,0.22)" stroke="#ffdd00" stroke-width="2.5"/>
+              <circle cx="150" cy="150" r="7" fill="#ff2a2a"/>
+            </g>
+          </svg>
+        </div>
+
+        <div id="stage-readout" class="font-mono-tech text-[10px] sm:text-[11px] text-center mt-1" style="color: var(--muted);">
+          Нажмите на реактор для голосового обращения
+        </div>
+      </div>
+
+      <!-- Сообщение от ИИ -->
+      <div class="hud-panel p-3">
+        <div class="flex items-center justify-between text-[10px] font-mono-tech mb-1" style="color: var(--muted);">
+          <span id="last-reply-author" class="glow-text font-semibold">J.A.R.V.I.S.</span>
+          <span id="hud-clock">00:00:00</span>
+        </div>
+        <p id="last-reply-text" class="text-xs sm:text-sm leading-relaxed"></p>
+      </div>
+
+      <!-- Быстрые команды -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5" id="quick-commands-grid"></div>
+
+      <!-- Поле ввода + Микрофон -->
+      <form id="cmd-form" class="mt-auto flex items-center gap-2 pt-1">
+        <button type="button" id="mic-btn" class="p-3 border shrink-0 transition"
+          style="border-color: var(--border); background: var(--dim); color: var(--primary); border-radius: var(--panel-radius); clip-path: var(--clip-shape);"
+          title="Голосовой ввод (ru-RU)">
+
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>
+          </svg>
+        </button>
+        <input id="cmd-input" type="text" autocomplete="off" placeholder="Команда (напр. Активируй Mark I)..."
+          class="w-full px-3.5 py-3 bg-black/50 border font-mono-tech text-xs sm:text-sm outline-none"
