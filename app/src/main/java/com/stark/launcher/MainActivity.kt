@@ -16,7 +16,7 @@ class MainActivity : AppCompatActivity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             webViewClient = WebViewClient()
-            loadUrl("file:///android_asset/stark_ai_launcher_v1_4.html")
+            loadUrl("file:///android_asset/STARK_AI_launcher.html")
         }
 
         setContentView(webView)
